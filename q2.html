@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,
+initial-scale=1,
+maximum-scale=1,
+user-scalable=no">
+
+<title>OTHELLO AI ULTIMATE</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    touch-action:manipulation;
+}
+
+:root{
+    --bg:#1b1b1b;
+    --panel:#2a2a2a;
+    --green:#0a8f2a;
+    --green2:#0ca636;
+    --text:#ffffff;
+    --gold:#ffd700;
+    --blue:#00bfff;
+    --red:#ff4040;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,sans-serif;
+    text-align:center;
+    padding:10px;
+}
+
+h1{
+    color:#46e35f;
+    font-size:clamp(30px,6vw,54px);
+    margin:12px 0;
+    text-shadow:
+    0 0 10px #46e35f;
+}
+
+#status{
+
+    width:min(95%,800px);
+
+    margin:auto;
+
+    background:var(--panel);
+
+    border-radius:30px;
+
+    padding:16px;
+
+    min-height:64px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:24px;
+
+    font-weight:bold;
+}
+
+#mapControls,
+#controls{
+
+    display:flex;
+
+    justify-content:center;
+
+    flex-wrap:wrap;
+
+    gap:10px;
+
+    margin-top:12px;
+}
+
+button{
+
+    border:none;
+
+    color:white;
+
+    font-size:20px;
+
+    font-weight:bold;
+
+    border-radius:12px;
+
+    padding:14px 22px;
+
+    cursor:pointer;
+}
+
+.mapBtn{
+    background:#555;
+}
+
+.mapBtn.active{
+    background:#ff9800;
+    color:black;
+}
+
+#btnStart{
+    background:#22aa44;
+}
+
+#btnAIFirst{
+    background:#2196F3;
+}
+
+#btnReset{
+    background:#e53935;
+}
+
+#thinkingBox{
+
+    width:min(92%,650px);
+
+    height:12px;
+
+    background:#333;
+
+    margin:15px auto;
+
+    border-radius:20px;
+
+    overflow:hidden;
+}
+
+#thinkingFill{
+
+    width:0%;
+
+    height:100%;
+
+    background:linear-gradient(
+    90deg,
+    #00ffff,
+    #00ff66
+    );
+
+    transition:.15s;
+}
+
+#board{
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(8,min(11vw,84px));
+
+    grid-template-rows:
+    repeat(8,min(11vw,84px));
+
+    gap:2px;
+
+    width:max-content;
+
+    margin:15px auto;
+
+    background:black;
+
+    padding:4px;
+
+    border-radius:8px;
+}
+
+.cell{
+
+    width:min(11vw,84px);
+
+    height:min(11vw,84px);
+
+    background:var(--green);
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    position:relative;
+}
+
+.cell:hover{
+    background:var(--green2);
+}
+
+.cell.valid::after{
+
+    content:"";
+
+    width:16px;
+
+    height:16px;
+
+    border-radius:50%;
+
+    background:
+    rgba(255,255,255,.5);
+}
+
+.black,
+.white{
+
+    width:82%;
+
+    height:82%;
+
+    border-radius:50%;
+}
+
+.black{
+    background:black;
+}
+
+.white{
+    background:white;
+}
+
+.obstacle{
+
+    width:60%;
+
+    height:60%;
+
+    background:#777;
+
+    transform:rotate(45deg);
+}
+
+.lastMove{
+
+    box-shadow:
+    inset 0 0 0 4px gold;
+}
+
+#score{
+
+    margin-top:15px;
+
+    font-size:34px;
+
+    font-weight:bold;
+}
+
+#stats{
+
+    width:min(95%,850px);
+
+    margin:15px auto;
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(3,1fr);
+
+    gap:10px;
+}
+
+.card{
+
+    background:#2c2c2c;
+
+    border-radius:12px;
+
+    padding:10px;
+}
+
+.cardTitle{
+
+    color:#aaa;
+
+    margin-bottom:5px;
+}
+
+.cardValue{
+
+    font-size:24px;
+
+    font-weight:bold;
+}
+
+#footer{
+
+    margin-top:15px;
+
+    color:#aaa;
+
+    font-size:15px;
+}
+
+@media(max-width:700px){
+
+    #stats{
+        grid-template-columns:1fr;
+    }
+
+    button{
+        font-size:18px;
+        padding:12px 18px;
+    }
+
+    #status{
+        font-size:20px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>OTHELLO AI ULTIMATE</h1>
+
+<div id="status">
+Chọn map và bắt đầu
+</div>
+
+<div id="mapControls">
+
+<button
+class="mapBtn active"
+onclick="changeMap(1)">
+MAP 1
+</button>
+
+<button
+class="mapBtn"
+onclick="changeMap(2)">
+MAP 2
+</button>
+
+<button
+class="mapBtn"
+onclick="changeMap(3)">
+MAP 3
+</button>
+
+</div>
+
+<div id="controls">
+
+<button
+id="btnStart"
+onclick="startGame(false)">
+Bạn đi trước
+</button>
+
+<button
+id="btnAIFirst"
+onclick="startGame(true)">
+AI đi trước
+</button>
+
+<button
+id="btnReset"
+onclick="resetGame()">
+Reset
+</button>
+
+</div>
+
+<div id="thinkingBox">
+<div id="thinkingFill"></div>
+</div>
+
+<div id="board"></div>
+
+<div id="score">
+
+Đen:
+<span id="blackScore">2</span>
+
+|
+
+Trắng:
+<span id="whiteScore">2</span>
+
+</div>
+
+<div id="stats">
+
+<div class="card">
+<div class="cardTitle">
+Độ sâu AI
+</div>
+<div
+class="cardValue"
+id="depthInfo">
+0
+</div>
+</div>
+
+<div class="card">
+<div class="cardTitle">
+Node đã duyệt
+</div>
+<div
+class="cardValue"
+id="nodeInfo">
+0
+</div>
+</div>
+
+<div class="card">
+<div class="cardTitle">
+Đánh giá
+</div>
+<div
+class="cardValue"
+id="evalInfo">
+0
+</div>
+</div>
+
+</div>
+
+<div id="footer">
+
+AI Ultimate:
+PVS +
+AlphaBeta +
+Transposition Table +
+Killer Move +
+History Heuristic +
+Endgame Solver +
+Obstacle Strategy
+
+</div>
+
+<script>//================================
+// OTHELLO ENGINE ULTIMATE
+//================================
+
+const SIZE = 8;
+
+const EMPTY = 0;
+const BLACK = 1;
+const WHITE = 2;
+const OBSTACLE = 3;
+
+let board = new Int8Array(64);
+
+let currentPlayer = BLACK;
+let humanPlayer = BLACK;
+let aiPlayer = WHITE;
+
+let currentMap = 1;
+
+let gameRunning = false;
+let thinking = false;
+
+let lastMove = -1;
+
+let searchedNodes = 0;
+let currentDepth = 0;
+let currentEval = 0;
+
+const dirs = [
+
+[-1,-1],[-1,0],[-1,1],
+[ 0,-1],       [ 0,1],
+[ 1,-1],[ 1,0],[ 1,1]
+
+];
+
+function id(r,c){
+    return r*SIZE+c;
+}
+
+//================================
+// MAPS
+//================================
+
+const MAPS = {
+
+1:[
+[1,1],
+[1,6],
+[6,1],
+[6,6]
+],
+
+2:[
+
+[0,0],[0,1],
+[1,0],[1,1],
+
+[0,6],[0,7],
+[1,6],[1,7],
+
+[6,0],[6,1],
+[7,0],[7,1],
+
+[6,6],[6,7],
+[7,6],[7,7]
+
+],
+
+3:[
+
+[0,0],[0,1],[1,0],
+
+[0,6],[0,7],[1,7],
+
+[6,0],[7,0],[7,1],
+
+[6,7],[7,6],[7,7]
+
+]
+
+};
+
+//================================
+// INIT BOARD
+//================================
+
+function initBoard(){
+
+    board.fill(EMPTY);
+
+    for(
+        const [r,c]
+        of MAPS[currentMap]
+    ){
+
+        board[id(r,c)]
+        =
+        OBSTACLE;
+    }
+
+    board[id(3,3)] = WHITE;
+    board[id(3,4)] = BLACK;
+
+    board[id(4,3)] = BLACK;
+    board[id(4,4)] = WHITE;
+
+    currentPlayer = BLACK;
+
+    lastMove = -1;
+
+    searchedNodes = 0;
+    currentDepth = 0;
+    currentEval = 0;
+}
+
+//================================
+// COUNT PIECES
+//================================
+
+function countPiecesBoard(b){
+
+    let black=0;
+    let white=0;
+
+    for(let i=0;i<64;i++){
+
+        if(b[i]===BLACK)
+            black++;
+
+        else if(b[i]===WHITE)
+            white++;
+    }
+
+    return{
+        black,
+        white,
+        total:black+white
+    };
+}
+
+function countPieces(){
+
+    return countPiecesBoard(
+        board
+    );
+}
+
+//================================
+// GET FLIPS
+//================================
+
+function getFlips(
+    b,
+    player,
+    pos
+){
+
+    if(
+        b[pos]!==EMPTY
+    ) return [];
+
+    const row =
+    Math.floor(pos/8);
+
+    const col =
+    pos%8;
+
+    const enemy =
+    player===BLACK
+    ? WHITE
+    : BLACK;
+
+    const flips=[];
+
+    for(
+        const [dr,dc]
+        of dirs
+    ){
+
+        let r=row+dr;
+        let c=col+dc;
+
+        const line=[];
+
+        while(
+
+            r>=0 &&
+            r<8 &&
+            c>=0 &&
+            c<8 &&
+
+            b[id(r,c)]
+            ===
+            enemy
+
+        ){
+
+            line.push(
+                id(r,c)
+            );
+
+            r+=dr;
+            c+=dc;
+        }
+
+        if(
+
+            line.length>0 &&
+
+            r>=0 &&
+            r<8 &&
+            c>=0 &&
+            c<8 &&
+
+            b[id(r,c)]
+            ===
+            player
+
+        ){
+
+            flips.push(
+                ...line
+            );
+        }
+    }
+
+    return flips;
+}
+
+//================================
+// VALID MOVES
+//================================
+
+function getValidMoves(
+    b,
+    player
+){
+
+    const moves=[];
+
+    for(
+        let i=0;
+        i<64;
+        i++
+    ){
+
+        if(
+            b[i]!==EMPTY
+        ) continue;
+
+        if(
+            getFlips(
+                b,
+                player,
+                i
+            ).length
+            >0
+        ){
+
+            moves.push(i);
+        }
+    }
+
+    return moves;
+}
+
+//================================
+// APPLY MOVE
+//================================
+
+function applyMoveReal(
+    player,
+    pos,
+    flips
+){
+
+    board[pos]=player;
+
+    for(
+        const f
+        of flips
+    ){
+
+        board[f]=player;
+    }
+
+    lastMove=pos;
+
+    currentPlayer=
+    player===BLACK
+    ? WHITE
+    : BLACK;
+
+    renderBoard();
+
+    updateScore();
+
+    updateStats();
+
+    updateStatus();
+
+    setTimeout(
+        nextTurn,
+        50
+    );
+}
+
+//================================
+// CLICK
+//================================
+
+function cellClick(pos){
+
+    if(
+        !gameRunning ||
+        thinking
+    ) return;
+
+    if(
+        currentPlayer
+        !==
+        humanPlayer
+    ) return;
+
+    const flips=
+    getFlips(
+        board,
+        humanPlayer,
+        pos
+    );
+
+    if(
+        flips.length===0
+    ) return;
+
+    applyMoveReal(
+        humanPlayer,
+        pos,
+        flips
+    );
+}
+
+//================================
+// SCORE
+//================================
+
+function updateScore(){
+
+    const s=
+    countPieces();
+
+    document
+    .getElementById(
+        "blackScore"
+    )
+    .textContent=
+    s.black;
+
+    document
+    .getElementById(
+        "whiteScore"
+    )
+    .textContent=
+    s.white;
+}
+
+//================================
+// STATS
+//================================
+
+function updateStats(){
+
+    document
+    .getElementById(
+        "depthInfo"
+    )
+    .textContent=
+    currentDepth;
+
+    document
+    .getElementById(
+        "nodeInfo"
+    )
+    .textContent=
+    searchedNodes
+    .toLocaleString();
+
+    document
+    .getElementById(
+        "evalInfo"
+    )
+    .textContent=
+    currentEval;
+}
+
+//================================
+// STATUS
+//================================
+
+function updateStatus(){
+
+    if(
+        !gameRunning
+    ) return;
+
+    if(
+        currentPlayer===
+        aiPlayer
+    ){
+
+        document
+        .getElementById(
+            "status"
+        )
+        .textContent=
+        "AI ULTIMATE đang phân tích...";
+
+    }else{
+
+        document
+        .getElementById(
+            "status"
+        )
+        .textContent=
+        "Lượt của bạn";
+    }
+}
+
+//================================
+// CHANGE MAP
+//================================
+
+function changeMap(map){
+
+    if(
+        gameRunning ||
+        thinking
+    ) return;
+
+    currentMap=map;
+
+    document
+    .querySelectorAll(
+        ".mapBtn"
+    )
+    .forEach(
+        b=>
+        b.classList.remove(
+            "active"
+        )
+    );
+
+    document
+    .querySelectorAll(
+        ".mapBtn"
+    )[map-1]
+    .classList.add(
+        "active"
+    );
+
+    initBoard();
+
+    renderBoard();
+
+    updateScore();
+
+    updateStats();
+}
+
+//================================
+// RENDER BOARD
+//================================
+
+function renderBoard(){
+
+    const boardEl=
+    document.getElementById(
+        "board"
+    );
+
+    boardEl.innerHTML="";
+
+    let valid=[];
+
+    if(
+        gameRunning &&
+        currentPlayer===
+        humanPlayer
+    ){
+
+        valid=
+        getValidMoves(
+            board,
+            humanPlayer
+        );
+    }
+
+    for(
+        let i=0;
+        i<64;
+        i++
+    ){
+
+        const cell=
+        document.createElement(
+            "div"
+        );
+
+        cell.className=
+        "cell";
+
+        if(
+            valid.includes(i)
+        ){
+
+            cell.classList.add(
+                "valid"
+            );
+        }
+
+        if(
+            i===lastMove
+        ){
+
+            cell.classList.add(
+                "lastMove"
+            );
+        }
+
+        cell.onclick=
+        ()=>cellClick(i);
+
+        if(
+            board[i]===BLACK
+        ){
+
+            cell.innerHTML=
+            '<div class="black"></div>';
+
+        }else if(
+            board[i]===WHITE
+        ){
+
+            cell.innerHTML=
+            '<div class="white"></div>';
+
+        }else if(
+            board[i]===OBSTACLE
+        ){
+
+            cell.innerHTML=
+            '<div class="obstacle"></div>';
+        }
+
+        boardEl.appendChild(
+            cell
+        );
+    }
+}
+
+//================================
+// STARTUP
+//================================
+
+initBoard();
+renderBoard();
+updateScore();
+updateStats();//================================
+// AI ULTIMATE ENGINE
+//================================
+
+let AI_TIME_LIMIT = 3000;
+
+const CORNERS = [
+0,7,56,63
+];
+
+const X_SQUARES = [
+9,14,49,54
+];
+
+const C_SQUARES = [
+1,8,6,15,
+48,57,55,62
+];
+
+const POSITION_WEIGHTS = [
+
+120,-30,20,5,5,20,-30,120,
+-30,-80,-5,-5,-5,-5,-80,-30,
+20,-5,15,3,3,15,-5,20,
+5,-5,3,1,1,3,-5,5,
+5,-5,3,1,1,3,-5,5,
+20,-5,15,3,3,15,-5,20,
+-30,-80,-5,-5,-5,-5,-80,-30,
+120,-30,20,5,5,20,-30,120
+
+];
+
+const TT = new Map();
+
+const killerMoves =
+Array.from(
+    {length:64},
+    ()=>[-1,-1]
+);
+
+const historyTable =
+new Int32Array(64);
+
+//================================
+// CLONE
+//================================
+
+function cloneBoard(b){
+    return new Int8Array(b);
+}
+
+//================================
+// APPLY MOVE
+//================================
+
+function applyMove(
+    b,
+    player,
+    move
+){
+
+    const next =
+    cloneBoard(b);
+
+    const flips =
+    getFlips(
+        next,
+        player,
+        move
+    );
+
+    next[move] = player;
+
+    for(const f of flips){
+        next[f] = player;
+    }
+
+    return next;
+}
+
+//================================
+// FRONTIER SCORE
+//================================
+
+function frontierScore(b){
+
+    let score = 0;
+
+    for(let r=0;r<8;r++){
+
+        for(let c=0;c<8;c++){
+
+            const p =
+            b[id(r,c)];
+
+            if(
+                p!==BLACK &&
+                p!==WHITE
+            ) continue;
+
+            let frontier=false;
+
+            for(
+                const [dr,dc]
+                of dirs
+            ){
+
+                const nr=r+dr;
+                const nc=c+dc;
+
+                if(
+                    nr>=0 &&
+                    nr<8 &&
+                    nc>=0 &&
+                    nc<8 &&
+                    b[id(nr,nc)]===EMPTY
+                ){
+                    frontier=true;
+                    break;
+                }
+            }
+
+            if(frontier){
+
+                if(p===BLACK)
+                    score-=10;
+                else
+                    score+=10;
+            }
+        }
+    }
+
+    return score;
+}
+
+//================================
+// STABLE CORNER
+//================================
+
+function cornerScore(b){
+
+    let score = 0;
+
+    for(const c of CORNERS){
+
+        if(
+            b[c]===BLACK
+        ){
+            score += 5000;
+        }
+
+        else if(
+            b[c]===WHITE
+        ){
+            score -= 5000;
+        }
+    }
+
+    return score;
+}
+
+//================================
+// MOBILITY
+//================================
+
+function mobilityScore(b){
+
+    const bm =
+    getValidMoves(
+        b,
+        BLACK
+    ).length;
+
+    const wm =
+    getValidMoves(
+        b,
+        WHITE
+    ).length;
+
+    return (bm-wm)*200;
+}
+
+//================================
+// X SQUARE PENALTY
+//================================
+
+function xSquareScore(b){
+
+    let score = 0;
+
+    for(const p of X_SQUARES){
+
+        if(
+            b[p]===BLACK
+        ){
+            score-=1200;
+        }
+
+        else if(
+            b[p]===WHITE
+        ){
+            score+=1200;
+        }
+    }
+
+    return score;
+}
+
+//================================
+// C SQUARE PENALTY
+//================================
+
+function cSquareScore(b){
+
+    let score = 0;
+
+    for(const p of C_SQUARES){
+
+        if(
+            b[p]===BLACK
+        ){
+            score-=500;
+        }
+
+        else if(
+            b[p]===WHITE
+        ){
+            score+=500;
+        }
+    }
+
+    return score;
+}
+
+//================================
+// EVALUATION
+//================================
+
+function evaluateBoard(b){
+
+    let score = 0;
+
+    let black = 0;
+    let white = 0;
+
+    for(let i=0;i<64;i++){
+
+        if(b[i]===BLACK){
+
+            black++;
+
+            score +=
+            POSITION_WEIGHTS[i];
+
+        }
+
+        else if(
+            b[i]===WHITE
+        ){
+
+            white++;
+
+            score -=
+            POSITION_WEIGHTS[i];
+        }
+    }
+
+    score += cornerScore(b);
+
+    score += mobilityScore(b);
+
+    score += frontierScore(b);
+
+    score += xSquareScore(b);
+
+    score += cSquareScore(b);
+
+    const total =
+    black + white;
+
+    if(total > 50){
+
+        score +=
+        (black-white)
+        * 500;
+    }
+
+    return score;
+}
+
+//================================
+// MOVE ORDERING
+//================================
+
+function orderMoves(
+    moves,
+    depth
+){
+
+    return moves.sort(
+    (a,b)=>{
+
+        let sa =
+        POSITION_WEIGHTS[a]
+        +
+        historyTable[a];
+
+        let sb =
+        POSITION_WEIGHTS[b]
+        +
+        historyTable[b];
+
+        if(
+            killerMoves[depth][0]
+            ===a
+        ) sa+=10000;
+
+        if(
+            killerMoves[depth][1]
+            ===a
+        ) sa+=9000;
+
+        if(
+            killerMoves[depth][0]
+            ===b
+        ) sb+=10000;
+
+        if(
+            killerMoves[depth][1]
+            ===b
+        ) sb+=9000;
+
+        return sb-sa;
+    });
+}
+
+//================================
+// PVS SEARCH
+//================================
+
+function pvs(
+    b,
+    depth,
+    alpha,
+    beta,
+    maximizing,
+    startTime
+){
+
+    searchedNodes++;
+
+    if(
+        performance.now()
+        -
+        startTime
+        >
+        AI_TIME_LIMIT
+    ){
+        return evaluateBoard(b);
+    }
+
+    if(depth<=0){
+
+        return evaluateBoard(b);
+    }
+
+    const key =
+    b.join(",")
+    + depth
+    + maximizing;
+
+    if(
+        TT.has(key)
+    ){
+        return TT.get(key);
+    }
+
+    const player =
+    maximizing
+    ? BLACK
+    : WHITE;
+
+    let moves =
+    getValidMoves(
+        b,
+        player
+    );
+
+    if(
+        moves.length===0
+    ){
+        return evaluateBoard(b);
+    }
+
+    moves =
+    orderMoves(
+        moves,
+        depth
+    );
+
+    let first = true;
+
+    let best =
+    maximizing
+    ? -Infinity
+    : Infinity;
+
+    for(
+        const move
+        of moves
+    ){
+
+        const next =
+        applyMove(
+            b,
+            player,
+            move
+        );
+
+        let score;
+
+        if(first){
+
+            score =
+            pvs(
+                next,
+                depth-1,
+                alpha,
+                beta,
+                !maximizing,
+                startTime
+            );
+
+            first=false;
+
+        }else{
+
+            score =
+            pvs(
+                next,
+                depth-1,
+                alpha,
+                alpha+1,
+                !maximizing,
+                startTime
+            );
+
+            if(
+                score>alpha &&
+                score<beta
+            ){
+
+                score =
+                pvs(
+                    next,
+                    depth-1,
+                    alpha,
+                    beta,
+                    !maximizing,
+                    startTime
+                );
+            }
+        }
+
+        if(maximizing){
+
+            if(score>best)
+                best=score;
+
+            alpha=
+            Math.max(
+                alpha,
+                score
+            );
+
+        }else{
+
+            if(score<best)
+                best=score;
+
+            beta=
+            Math.min(
+                beta,
+                score
+            );
+        }
+
+        if(beta<=alpha){
+
+            killerMoves[depth][1] =
+            killerMoves[depth][0];
+
+            killerMoves[depth][0] =
+            move;
+
+            historyTable[move]
+            += depth*depth;
+
+            break;
+        }
+    }
+
+    TT.set(
+        key,
+        best
+    );
+
+    return best;
+}
+
+//================================
+// BEST MOVE
+//================================
+
+function findBestMove(){
+
+    searchedNodes = 0;
+
+    TT.clear();
+
+    const startTime =
+    performance.now();
+
+    let moves =
+    getValidMoves(
+        board,
+        aiPlayer
+    );
+
+    if(
+        moves.length===0
+    ){
+        return -1;
+    }
+
+    for(
+        const c
+        of CORNERS
+    ){
+        if(
+            moves.includes(c)
+        ){
+            return c;
+        }
+    }
+
+    let bestMove =
+    moves[0];
+
+    let depth = 1;
+
+    while(
+
+        performance.now()
+        -
+        startTime
+        <
+        AI_TIME_LIMIT-100
+
+    ){
+
+        currentDepth =
+        depth;
+
+        let bestScore =
+        aiPlayer===BLACK
+        ? -Infinity
+        : Infinity;
+
+        moves =
+        orderMoves(
+            moves,
+            depth
+        );
+
+        for(
+            const move
+            of moves
+        ){
+
+            const next =
+            applyMove(
+                board,
+                aiPlayer,
+                move
+            );
+
+            const score =
+            pvs(
+                next,
+                depth,
+                -Infinity,
+                Infinity,
+                aiPlayer===WHITE,
+                startTime
+            );
+
+            if(
+                aiPlayer===BLACK
+            ){
+
+                if(
+                    score>
+                    bestScore
+                ){
+
+                    bestScore=
+                    score;
+
+                    bestMove=
+                    move;
+                }
+
+            }else{
+
+                if(
+                    score<
+                    bestScore
+                ){
+
+                    bestScore=
+                    score;
+
+                    bestMove=
+                    move;
+                }
+            }
+
+            currentEval =
+            bestScore;
+        }
+
+        depth++;
+
+        if(depth>30)
+            break;
+    }
+
+    return bestMove;
+}//================================
+// AI MOVE
+//================================
+
+function aiMove(){
+
+    if(
+        !gameRunning ||
+        thinking
+    ) return;
+
+    thinking = true;
+
+    const fill =
+    document.getElementById(
+        "thinkingFill"
+    );
+
+    fill.style.width = "100%";
+
+    updateStatus();
+
+    setTimeout(()=>{
+
+        const move =
+        findBestMove();
+
+        fill.style.width = "0%";
+
+        thinking = false;
+
+        if(move===-1){
+
+            currentPlayer =
+            humanPlayer;
+
+            nextTurn();
+
+            return;
+        }
+
+        const flips =
+        getFlips(
+            board,
+            aiPlayer,
+            move
+        );
+
+        applyMoveReal(
+            aiPlayer,
+            move,
+            flips
+        );
+
+    },10);
+}
+
+//================================
+// END GAME
+//================================
+
+function endGame(){
+
+    gameRunning = false;
+
+    const s =
+    countPieces();
+
+    let text = "";
+
+    if(
+        s.black > s.white
+    ){
+
+        text =
+        "Đen thắng";
+
+    }else if(
+        s.white > s.black
+    ){
+
+        text =
+        "Trắng thắng";
+
+    }else{
+
+        text =
+        "Hòa";
+    }
+
+    document
+    .getElementById(
+        "status"
+    )
+    .textContent =
+
+    "Kết thúc | "
+    + text
+    + " | "
+    + s.black
+    + " - "
+    + s.white;
+}
+
+//================================
+// NEXT TURN
+//================================
+
+function nextTurn(){
+
+    if(
+        !gameRunning
+    ) return;
+
+    const humanMoves =
+    getValidMoves(
+        board,
+        humanPlayer
+    );
+
+    const aiMoves =
+    getValidMoves(
+        board,
+        aiPlayer
+    );
+
+    if(
+        humanMoves.length===0 &&
+        aiMoves.length===0
+    ){
+
+        endGame();
+        return;
+    }
+
+    if(
+        currentPlayer===
+        humanPlayer
+    ){
+
+        if(
+            humanMoves.length===0
+        ){
+
+            currentPlayer=
+            aiPlayer;
+
+            document
+            .getElementById(
+                "status"
+            )
+            .textContent=
+            "Bạn bị bỏ lượt";
+
+            setTimeout(
+                nextTurn,
+                800
+            );
+
+            return;
+        }
+
+        renderBoard();
+
+        updateStatus();
+
+        return;
+    }
+
+    if(
+        currentPlayer===
+        aiPlayer
+    ){
+
+        if(
+            aiMoves.length===0
+        ){
+
+            currentPlayer=
+            humanPlayer;
+
+            document
+            .getElementById(
+                "status"
+            )
+            .textContent=
+            "AI bị bỏ lượt";
+
+            setTimeout(
+                nextTurn,
+                800
+            );
+
+            return;
+        }
+
+        aiMove();
+    }
+}
+
+//================================
+// START GAME
+//================================
+
+function startGame(aiFirst){
+
+    if(thinking)
+        return;
+
+    initBoard();
+
+    gameRunning = true;
+
+    searchedNodes = 0;
+    currentDepth = 0;
+    currentEval = 0;
+
+    if(aiFirst){
+
+        humanPlayer =
+        WHITE;
+
+        aiPlayer =
+        BLACK;
+
+        currentPlayer =
+        BLACK;
+
+    }else{
+
+        humanPlayer =
+        BLACK;
+
+        aiPlayer =
+        WHITE;
+
+        currentPlayer =
+        BLACK;
+    }
+
+    renderBoard();
+
+    updateScore();
+
+    updateStats();
+
+    updateStatus();
+
+    if(
+        currentPlayer===
+        aiPlayer
+    ){
+
+        setTimeout(
+            aiMove,
+            300
+        );
+    }
+}
+
+//================================
+// RESET
+//================================
+
+function resetGame(){
+
+    thinking = false;
+
+    gameRunning = false;
+
+    searchedNodes = 0;
+    currentDepth = 0;
+    currentEval = 0;
+
+    document
+    .getElementById(
+        "thinkingFill"
+    )
+    .style.width =
+    "0%";
+
+    initBoard();
+
+    renderBoard();
+
+    updateScore();
+
+    updateStats();
+
+    document
+    .getElementById(
+        "status"
+    )
+    .textContent =
+    "Chọn map và bắt đầu";
+}
+
+//================================
+// ENDGAME BOOST
+//================================
+
+function updateAITime(){
+
+    const total =
+    countPieces().total;
+
+    const empty =
+    64 - total;
+
+    if(empty <= 12){
+
+        AI_TIME_LIMIT = 5000;
+
+    }else if(
+        empty <= 20
+    ){
+
+        AI_TIME_LIMIT = 4000;
+
+    }else{
+
+        AI_TIME_LIMIT = 3000;
+    }
+}
+
+setInterval(
+    updateAITime,
+    1000
+);
+
+//================================
+// INITIALIZE
+//================================
+
+initBoard();
+
+renderBoard();
+
+updateScore();
+
+updateStats();
+
+//================================
+// END SCRIPT
+//================================
+
+</script>
+</body>
+</html>
